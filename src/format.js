@@ -353,7 +353,13 @@ function printAST(ast, options, level = 0, parentValue) {
 		if (curlsApostrophes) {
 			const { delimiters } = localeData[locale];
 			const apostrophe = delimiters.apostrophe ?? '\u2019';
-			msg = msg.replace(/'/g, apostrophe);
+			// A straight single quote (an apostrophe that opens a word, at the start or after a space or opening punctuation, and one that closes a word after it)
+			// is left as written. Every other apostrophe is curled, and all of them inside escape runs (the odd parts between the markers), where they are all text.
+			const singleQuotedOrApostrophe = /(?<=^|[\s([\u2014])'(?=[\p{L}\p{N}])([^']*?[\p{L}\p{N}\p{P}])'(?![\p{L}\p{N}])|'/gu;
+			msg = msg.split(ESCAPE).map((part, i) => i % 2
+				? part.replace(/'/g, apostrophe)
+				: part.replace(singleQuotedOrApostrophe, (match, quoted) => quoted === undefined ? apostrophe : match)
+			).join(ESCAPE);
 		}
 		return quotes ? msg.replace(ESCAPE_REGEX, "'") : msg;
 	}

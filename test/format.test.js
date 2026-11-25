@@ -37,10 +37,24 @@ describe('formatMessage', () => {
 		});
 	});
 
-	it('should identifiy apostrophes', async () => {
+	it('should identify apostrophes', async () => {
 		const message = `{evidenceTitle} collected {dateCollected} - {studentName}'s Portfolio`;
 		const expected = `{evidenceTitle} collected {dateCollected} - {studentName}’s Portfolio`;
 		const formatted = await formatMessage(message, { locale: 'en', sourceLocale: 'en' });
+		expect(formatted).to.equal(expected);
+	});
+
+	it('should identify straight single quotes and leave them untouched', async () => {
+		const message = `{evidenceTitle} 'collected' {dateCollected} - {studentName}'s Portfolio`;
+		const expected = `{evidenceTitle} 'collected' {dateCollected} - {studentName}’s Portfolio`;
+		const formatted = await formatMessage(message, { locale: 'en', sourceLocale: 'en' });
+		expect(formatted).to.equal(expected);
+	});
+
+	it('should identify straight single quotes and replace them when `quotes` is `straight` ', async () => {
+		const message = `{evidenceTitle} 'collected' {dateCollected} - {studentName}'s Portfolio`;
+		const expected = `{evidenceTitle} ‘collected’ {dateCollected} - {studentName}’s Portfolio`;
+		const formatted = await formatMessage(message, { locale: 'en', sourceLocale: 'en', quotes: 'straight' });
 		expect(formatted).to.equal(expected);
 	});
 
