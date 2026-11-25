@@ -98,6 +98,15 @@ export default {
 			"apostrophe": "’"
 		}
 	},
+	"ga": {
+		"delimiters": {
+			"quotationStart": "“",
+			"quotationEnd": "”",
+			"alternateQuotationStart": "‘",
+			"alternateQuotationEnd": "’",
+			"apostrophe": "’"
+		}
+	},
 	"haw": {
 		"delimiters": {
 			"quotationStart": "“",
