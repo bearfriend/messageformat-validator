@@ -8,7 +8,7 @@ const ARGUMENT = 1;
 
 let reporter;
 
-export function validateLocales({ locales, sourceLocale }, localesReporter) {
+export function validateLocales({ locales, sourceLocale, keyPattern }, localesReporter) {
 
 	const sourceMessages = locales[sourceLocale].parsed;
 
@@ -33,6 +33,13 @@ export function validateLocales({ locales, sourceLocale }, localesReporter) {
 			}
 			else {
 				if (locales[targetLocale].duplicateKeys.has(key)) reporter.error('duplicate', `Multiple messages named "${key}"`);
+
+				if (keyPattern) {
+					const invalid = findInvalidKeyChars(key, keyPattern);
+					if (invalid) {
+						reporter.error('key', `Key "${key}" contains characters not allowed by the keys pattern: ${[...invalid].map(c => `"${c}"`).join(', ')}`);
+					}
+				}
 
 				validateMessage({
 					targetMessage,
@@ -76,10 +83,16 @@ function checkNbsp(message, reporter) {
 // Where in the message a parser error sits, for editors: `offset` and `length` are relative to the message.
 const spanOf = (location) => ({ offset: location.start.offset, length: Math.max(location.end.offset - location.start.offset, 1) });
 
+// Whatever the pattern (a string or RegExp) does not match is what is wrong with the key: `[^.]` allows any character but a period.
+export function findInvalidKeyChars(key, keyPattern) {
+	return [...new Set(key.replace(new RegExp(keyPattern, 'g'), ''))].join('');
+}
+
 /**
  * Pass `sourceMessage: undefined` to check a message on its own: the comparison checks
  * (untranslated, argument, option, option-missing, nest-order, split) are skipped and the
  * rest (syntax, braces, other, category, category-missing, nbsp, nest-ideal) still run.
+
  * Issue details carry `offset` and `length` (relative to the message) alongside `column` where known.
  */
 export function validateMessage({ targetMessage, targetLocale, sourceMessage, sourceLocale, overrides }, msgReporter = reporter) {
