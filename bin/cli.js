@@ -29,6 +29,7 @@ program
 	.option('-p, --path <path>', 'Glob path to a directory containing locale files')
 	.option('-s, --source-locale <locale>', 'The locale to use as the source')
 	.option('--json-obj', 'Indicate that the files to be parsed are JSON files with keys that have objects for values')
+	.option('--keys <regex>', 'Regular expression describing the allowed parts of message keys')
 	.command('validate', { isDefault: true, hidden: true })
 	.action(() => {
 		program.validate = true;
@@ -134,6 +135,17 @@ const programOpts = program.opts();
 if (program.build) {
 	await import('../build-locale-data.js');
 	process.exit();
+}
+
+let keyPattern;
+if (programOpts.keys) {
+	try {
+		keyPattern = new RegExp(programOpts.keys, 'g');
+	}
+	catch (e) {
+		console.error(`Invalid --keys regular expression: ${e.message}`);
+		process.exit(1);
+	}
 }
 
 const pathCombined = programOpts.path || path;
@@ -330,7 +342,7 @@ const results = await Promise.all(localesPaths.map(async (localesPath, idx) => {
 
 	if (!sourceLocale) noSource();
 
-	const output = validateLocales({ locales, sourceLocale });
+	const output = validateLocales({ locales, sourceLocale, keyPattern });
 
 	await Promise.all(output.map(async(locale, idx) => {
 		const printMissing = {};

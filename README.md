@@ -48,6 +48,8 @@ mfv -s en -p lang/ format -nr
 
 `-p, --path <path>` - Path to a directory containing locale files
 
+`--keys <regex>` - Regular expression describing the allowed parts of message keys
+
 `-t, --translator-output` - Output JSON of all source messages that are missing or untranslated in the target
 
 `-s, --source-locale <locale>` - The locale to use as the source
@@ -93,6 +95,8 @@ Some options can be configured with default values in `mfv.config.json`
 `duplicate` - Multiple messages with the same name
 
 `extraneous` - Message does not exist in the source locale
+
+`key` - Message key contains characters not allowed by `keys`
 
 `missing` - Message missing from the target locale
 

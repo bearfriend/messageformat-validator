@@ -374,6 +374,31 @@ describe('validate', () => {
 			expect(reporter.issues[0].msg).to.equal('Message does not exist in the source locale');
 		});
 
+		// key
+
+		const keyLocales = (key) => parseLocales([{
+			file: `${sourceLocale}.json`,
+			contents: JSON.stringify({ [key]: 'An {arg}' }, null, '\t')
+		}]);
+
+		it('generates a "key" error when a key contains characters its pattern does not match', () => {
+			validateLocales({ locales: keyLocales('a.b.c'), sourceLocale, keyPattern: '[^\\.]' }, reporter);
+			expect(reporter.issues.length).to.equal(1);
+			expect(reporter.issues[0].type).to.equal('key');
+			expect(reporter.issues[0].level).to.equal('error');
+			expect(reporter.issues[0].msg).to.equal('Key "a.b.c" contains characters not allowed by the keys pattern: "."');
+		});
+
+		it('does not generate a "key" error when a key is fully matched by its pattern', () => {
+			validateLocales({ locales: keyLocales('abc'), sourceLocale, keyPattern: /[^.]/ }, reporter);
+			expect(reporter.issues.length).to.equal(0);
+		});
+
+		it('does not check keys without a pattern', () => {
+			validateLocales({ locales: keyLocales('a.b'), sourceLocale }, reporter);
+			expect(reporter.issues.length).to.equal(0);
+		});
+
 		// missing
 
 		it('generates a "missing" error with missing message in the target locale', () => {
